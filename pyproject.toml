@@ -1,0 +1,20 @@
+[project]
+name = "curve"
+version = "0.1.0"
+description = "yield curve and bond toolkit: bond pricing checked against treasury auction prices, zero curve bootstrap, nelson-siegel-svensson, duration, convexity, key rates, pca and curve-shift pnl of a bond book"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "pandas", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["curve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
