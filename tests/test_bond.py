@@ -1,4 +1,5 @@
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -71,6 +72,7 @@ def test_short_first_coupon():
     assert b.accrued(date(2026, 3, 2)) == 0.0
 
 
+@pytest.mark.skipif(not Path("data/auctions.csv").exists(), reason="needs data/, run python -m curve.fetch")
 def test_matches_published_treasury_auction_prices():
     a = pd.read_csv("data/auctions.csv")
     calc = np.array([treasury_auction_price(Bond.from_auction(r), r.high_yield / 100, date.fromisoformat(r.issue_date)) for _, r in a.iterrows()])
