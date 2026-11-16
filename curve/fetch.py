@@ -2,9 +2,12 @@
 
     python -m curve.fetch
 
-data/par_yields.csv   US Treasury daily par yield curve, 2000 to today (home.treasury.gov)
-data/auctions.csv     Treasury note and bond auctions with coupon, yield and price (api.fiscaldata.treasury.gov)
-data/gsw_zero.csv     Federal Reserve zero-coupon curve, 2000 to today (federalreserve.gov, feds200628)
+data/par_yields.csv   US Treasury daily par yield curve, 2000 to 12 Nov 2026 (home.treasury.gov)
+data/auctions.csv     Treasury note and bond auctions, 2015 to 8 Oct 2026, with coupon, yield and price
+                      (api.fiscaldata.treasury.gov)
+data/gsw_zero.csv     Federal Reserve zero-coupon curve, 2000 to 6 Nov 2026 (federalreserve.gov, feds200628)
+
+The end dates are the ones behind results/. Move them forward to bring the data up to date.
 
 Both are official US Treasury publications. They are used because the Indian sources (FBIL,
 CCIL, RBI DBIE) only serve their curves through JavaScript pages with no plain download.
@@ -20,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 UA = {"User-Agent": "yield-curve-toolkit/0.1"}
+PAR_END, AUCTIONS_END, GSW_END = "2026-11-12", "2026-10-08", "2026-11-06"
 COLS = {"1 Mo": 1 / 12, "1.5 Month": 1.5 / 12, "2 Mo": 2 / 12, "3 Mo": 0.25, "4 Mo": 4 / 12, "6 Mo": 0.5, "1 Yr": 1, "2 Yr": 2,
         "3 Yr": 3, "5 Yr": 5, "7 Yr": 7, "10 Yr": 10, "20 Yr": 20, "30 Yr": 30}
 
@@ -82,12 +86,13 @@ def gsw(first="2000-01-01") -> pd.DataFrame:
 def main(out_dir="data"):
     out = Path(out_dir)
     out.mkdir(exist_ok=True)
-    p = par_yields()
+    p = par_yields(last=int(PAR_END[:4])).loc[:PAR_END]
     p.round(5).to_csv(out / "par_yields.csv")
     print(f"par yields: {len(p)} days, {p.index[0].date()} to {p.index[-1].date()}")
     a = auctions()
+    a = a[a.auction_date <= AUCTIONS_END]
     a.to_csv(out / "auctions.csv", index=False)
-    g = gsw()
+    g = gsw().loc[:GSW_END]
     g.to_csv(out / "gsw_zero.csv")
     print(f"gsw: {len(g)} days of Federal Reserve zero-coupon yields, {g.index[0].date()} to {g.index[-1].date()}")
     print(f"auctions: {len(a)} notes and bonds with a published price")
