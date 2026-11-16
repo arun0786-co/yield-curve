@@ -106,10 +106,14 @@ curve/report.py   results/
 
 ```
 uv venv && uv pip install -e ".[dev]"
+.venv/bin/python -m curve.fetch    # downloads data/, about a minute
 .venv/bin/python -m curve          # about 10 seconds
 .venv/bin/python -m pytest
-.venv/bin/python -m curve.fetch    # refresh data/
 ```
+
+The downloads stop at the dates behind `results/` (set at the top of `curve/fetch.py`), so
+a fresh download gives the same numbers. The data isn't kept in the repo; without it the
+auction test is skipped and the rest run.
 
 ## Limits
 
